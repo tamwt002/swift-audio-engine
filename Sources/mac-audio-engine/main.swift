@@ -1,0 +1,35 @@
+//
+//  main.swift
+//  mac-audio-engine
+//
+
+import Foundation
+
+// Disable stdout buffering so logs reach the parent process immediately
+setbuf(stdout, nil)
+
+let engine = AudioEngine()
+
+print("[INFO] \(Date()) Starting mac-audio-engine…")
+
+do {
+    // Start audio engine
+    try engine.start()
+
+    // Start HTTP server
+    let httpServer = HTTPServer(engine: engine)
+    try httpServer.start()
+
+    // Start WebSocket server
+    let wsServer = WebSocketServer(engine: engine)
+    try wsServer.start()
+
+    print("[INFO] \(Date()) Engine, HTTP server, and WebSocket server started.")
+
+    // Keep the process alive
+    RunLoop.main.run()
+
+} catch {
+    print("[ERROR] Failed to start engine or servers: \(error)")
+    exit(1)
+}
