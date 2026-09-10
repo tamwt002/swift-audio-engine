@@ -9,6 +9,7 @@ import Foundation
 setbuf(stdout, nil)
 
 let engine = AudioEngine()
+let autoRecorder = AutoRecordController(engine: engine)
 
 print("[INFO] \(Date()) Starting mac-audio-engine…")
 
@@ -23,6 +24,9 @@ do {
     // Start WebSocket server
     let wsServer = WebSocketServer(engine: engine)
     try wsServer.start()
+
+    // Watch SoundCloud's play/pause + track title and record automatically
+    autoRecorder.start()
 
     print("[INFO] \(Date()) Engine, HTTP server, and WebSocket server started.")
 
