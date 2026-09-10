@@ -90,4 +90,12 @@ final class AudioEngine {
     func stopRecording() -> String? {
         recorder.stopRecording()
     }
+
+    var isRecording: Bool {
+        recorder.isRecording
+    }
+
+    var currentRecordingPath: String? {
+        recorder.currentFilePath
+    }
 }

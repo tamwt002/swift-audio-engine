@@ -56,6 +56,10 @@ final class AudioRecorder {
         audioFile != nil
     }
 
+    var currentFilePath: String? {
+        audioFile?.url.path
+    }
+
     /// Strips characters that are illegal (or awkward) in filenames on
     /// macOS/FAT-formatted USB drives, so a track title can be used directly.
     private static func sanitize(_ name: String) -> String {
