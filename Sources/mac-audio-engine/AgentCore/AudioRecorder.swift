@@ -14,13 +14,15 @@ final class AudioRecorder {
         let filename = "mix-\(Int(Date().timeIntervalSince1970)).wav"
         let url = dir.appendingPathComponent(filename)
 
-        // Write Float32 WAV — matches BlackHole's native format, no conversion needed
+        // Write 16-bit PCM WAV — AVAudioFile converts from the tap's native
+        // Float32 buffers automatically, and 16-bit PCM is what CDJ players
+        // (and DJ gear generally) expect on a USB.
         let outputSettings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
             AVSampleRateKey: format.sampleRate,
             AVNumberOfChannelsKey: format.channelCount,
-            AVLinearPCMBitDepthKey: 32,
-            AVLinearPCMIsFloatKey: true
+            AVLinearPCMBitDepthKey: 16,
+            AVLinearPCMIsFloatKey: false
         ]
         let file = try AVAudioFile(forWriting: url, settings: outputSettings)
         print("[Recorder] Started recording to \(url.path)")
