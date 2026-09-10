@@ -3,10 +3,12 @@ import Network
 
 final class HTTPServer {
     private let engine: AudioEngine
+    private let autoRecorder: AutoRecordController
     private var listener: NWListener?
 
-    init(engine: AudioEngine) {
+    init(engine: AudioEngine, autoRecorder: AutoRecordController) {
         self.engine = engine
+        self.autoRecorder = autoRecorder
     }
 
     func start() throws {
@@ -52,6 +54,29 @@ final class HTTPServer {
         let path = parts[1]
 
         switch (method, path) {
+
+        // --- CONSOLE UI ---
+        case ("GET", "/"):
+            return httpResponse(status: 200, body: ConsolePage.html, contentType: "text/html; charset=utf-8")
+
+        // --- STATUS (for the console UI) ---
+        case ("GET", "/status"):
+            var status: [String: Any] = [
+                "isPlaying": autoRecorder.isPlaying,
+                "isRecording": engine.isRecording,
+                "recordedCount": autoRecorder.completedFiles.count,
+                "recentFiles": autoRecorder.completedFiles.suffix(10).reversed().map { ($0 as NSString).lastPathComponent }
+            ]
+            status["currentTrack"] = autoRecorder.currentTrack ?? NSNull()
+            status["currentFile"] = engine.currentRecordingPath.map { ($0 as NSString).lastPathComponent } ?? NSNull()
+
+            guard
+                let data = try? JSONSerialization.data(withJSONObject: status),
+                let body = String(data: data, encoding: .utf8)
+            else {
+                return httpResponse(status: 500, body: #"{"error":"status_encode_failed"}"#)
+            }
+            return httpResponse(status: 200, body: body)
 
         // --- LIVE LEVELS ---
         case ("GET", "/levels"):

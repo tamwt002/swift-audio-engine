@@ -18,7 +18,7 @@ do {
     try engine.start()
 
     // Start HTTP server
-    let httpServer = HTTPServer(engine: engine)
+    let httpServer = HTTPServer(engine: engine, autoRecorder: autoRecorder)
     try httpServer.start()
 
     // Start WebSocket server
@@ -29,6 +29,7 @@ do {
     autoRecorder.start()
 
     print("[INFO] \(Date()) Engine, HTTP server, and WebSocket server started.")
+    print("[INFO] Console: http://localhost:\(Config.httpPort)")
 
     // Keep the process alive
     RunLoop.main.run()
