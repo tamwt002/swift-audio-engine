@@ -77,13 +77,14 @@ final class AudioEngine {
         monitor.lastLevel
     }
 
-    func startRecording() throws {
+    @discardableResult
+    func startRecording(name: String? = nil) throws -> String {
         guard let format = tapFormat else {
             throw NSError(domain: "AudioEngine", code: 1, userInfo: [
                 NSLocalizedDescriptionKey: "Engine has no active input format — is it running?"
             ])
         }
-        try recorder.startRecording(format: format)
+        return try recorder.startRecording(format: format, name: name)
     }
 
     func stopRecording() -> String? {
